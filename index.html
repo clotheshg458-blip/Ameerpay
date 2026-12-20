@@ -1,103 +1,731 @@
-<!DOCTYPE html>
-<html="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-   <link rel="stylesheet" href="style.css">
-    <title>IndiPay - Complete Wallet & UPI App</title>
-    </head>
-<body>
-    <div class="app-container">
-              <!-- App Header -->
-        <header class="app-header">
-            <div class="user-profile">
-                <!-- Profile Image -->
-              <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150" alt="Avatar">
-            </div>
-            <div class="user-details">
-                <span class="user-greeting">Good Afternoon,</span>
-                <span class="user-name">Aaditya Yadav</span>
-            </div>
-            <div class="header-actions">
-                              <button class="action-btn" aria-label="Notifications">
-                    <i class="fas fa-bell"></i>
-                </button>
-                <button class="action-btn" aria-label="QR Code">
-                    <i class="fas fa-qrcode"></i>
-                </button>
-            </div>
-        </header>
-                <!-- Wallet Balance Card -->
-        <div class="balance-card">
-            <span class="balance-label">Available Balance</span>
-            <div class="balance-amount">₹24,500.00</div>
-            <div class="quick-actions">
-                <button class="icon-btn" onclick="openModal('addMoney')">
-                    <i class="fas fa-plus"></i> Add
-                </button>
-                <button class="icon-btn" onclick="openModal('sendMoney')">
-                    <i class="fas fa-paper-plane"></i> Send
-                </button>
-            </div>
-        </div>
-        <!-- Services Section -->
-        <div class="services-section">
-            <div class="service-category">
-                <span class="category-title">Quick Services</span>
-                <div class="service-grid">
-                    <button class="service-btn" onclick="openModal('mobileRecharge')">
-                        <i class="fas fa-mobile-alt"></i>
-                        <span>Recharge</span>
-                    </button>
-                    <button class="service-btn" onclick="openModal('billPay')">
-                        <i class="fas fa-file-invoice"></i>
-                        <span>Bills</span>
-                    </button>
-                    <button class="service-btn" onclick="openModal('sendMoney')">
-                        <i class="fas fa-exchange-alt"></i>
-                        <span>Transfer</span>
-                    </button>
-                    <button class="service-btn" onclick="openModal('walletHistory')">
-                        <i class="fas fa-history"></i>
-                        <span>History</span>
-                    </button>
-                </div>
-            </div>
-        </div>
-        <!-- Recent Transactions -->
-        <div class="transactions-section">
-            <span class="section-title">Recent Activity</span>
-            <div class="transaction-list">
-                <!-- Transaction items will be dynamically populated -->
-            </div>
-        </div>
-                <!-- Modals for Actions -->
-        <div id="addMoneyModal" class="modal">
-            <div class="modal-content">
-                <span class="close-btn" onclick="closeModal('addMoney')">&times;</span>
-                <h3>Add Money to Wallet</h3>
-                <input type="number" id="addAmount" placeholder="Enter Amount">
-                <button class="primary-btn" onclick="processAddMoney()">Add Cash</button>
-            </div>
-        </div>
-                <div id="sendMoneyModal" class="modal">
-            <div class="modal-content">
-                <span class="close-btn" onclick="closeModal('sendMoney')">&times;</span>
-                <h3>Send Money</h3>
-                <input type="text" id="recipientUpid" placeholder="Enter UPI ID or Number">
-                <input type="number" id="sendAmount" placeholder="Amount">
-                <button class="primary-btn" onclick="processSendMoney()">Send Now</button>
-            </div>
-        </div>
-        <div id="mobileRechargeModal" class="modal">
-            <div class="modal-content">
-                <span class="close-btn" onclick="closeModal('mobileRecharge')">&times;</span>
-                <h3>Mobile Recharge</h3>
-                <input type="tel" id="rechargePhone" placeholder="Enter Mobile Number">
-                <input type="number" id="rechargeAmount" placeholder="Amount">
-                <button class="primary-btn" onclick="processRecharge()">Recharge</button>
-            </div>
-        </div>
-    <script src="script.js"></script>
-</body>
-</html>
+&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8" /&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0" /&gt;
+  &lt;title&gt;IndiPay — Digital Wallet &amp; Payments&lt;/title&gt;
+  &lt;style&gt;
+    :root {
+      --bg: #0b1020;
+      --surface: #131a30;
+      --surface-2: #1b2442;
+      --primary: #4f46e5;
+      --primary-hover: #6366f1;
+      --accent: #10b981;
+      --danger: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.18);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #172042 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px 48px;
+    }
+
+    .app {
+      max-width: 960px;
+      margin: 0 auto;
+      display: grid;
+      gap: 20px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 16px 20px;
+      background: rgba(19, 26, 48, 0.85);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      backdrop-filter: blur(12px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.25rem;
+    }
+
+    .brand-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #4f46e5, #06b6d4);
+      display: grid;
+      place-items: center;
+      font-size: 1.1rem;
+    }
+
+    .greeting {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .balance-card {
+      background: linear-gradient(135deg, #312e81 0%, #1e1b4b 55%, #0f172a 100%);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .balance-label {
+      color: #c7d2fe;
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+    }
+
+    .balance-amount {
+      font-size: 2.2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .actions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+    }
+
+    .action-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 16px 14px;
+      border-radius: 14px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .action-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary-hover);
+      background: #232f57;
+    }
+
+    .action-btn span {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: #283561;
+    }
+
+    .tx-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tx-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .tx-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      background: var(--surface-2);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      gap: 12px;
+    }
+
+    .tx-title {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .tx-meta {
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin-top: 2px;
+    }
+
+    .tx-amount.credit {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .tx-amount.debit {
+      color: #fca5a5;
+      font-weight: 700;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 24px;
+      font-size: 0.92rem;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      display: none;
+      place-items: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: grid;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .modal h3 {
+      font-size: 1.15rem;
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .field input,
+    .field select {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #1e293b;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 12px 16px;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 200;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .toast.error {
+      border-color: var(--danger);
+    }
+
+    .toast.success {
+      border-color: var(--accent);
+    }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;div class="app"&gt;
+    &lt;header&gt;
+      &lt;div class="brand"&gt;
+        &lt;div class="brand-badge"&gt;₹&lt;/div&gt;
+        &lt;div&gt;IndiPay&lt;/div&gt;
+      &lt;/div&gt;
+      &lt;div class="greeting" id="greetingText"&gt;Welcome back&lt;/div&gt;
+    &lt;/header&gt;
+
+    &lt;section class="card balance-card"&gt;
+      &lt;div&gt;
+        &lt;div class="balance-label"&gt;Available Wallet Balance&lt;/div&gt;
+        &lt;div class="balance-amount" id="balanceDisplay"&gt;₹0.00&lt;/div&gt;
+      &lt;/div&gt;
+      &lt;button class="btn" id="quickAddBtn"&gt;+ Add Money&lt;/button&gt;
+    &lt;/section&gt;
+
+    &lt;section class="card"&gt;
+      &lt;div class="actions-grid"&gt;
+        &lt;button class="action-btn" data-action="add"&gt;
+          &lt;strong&gt;Add Money&lt;/strong&gt;
+          &lt;span&gt;Top up your wallet&lt;/span&gt;
+        &lt;/button&gt;
+        &lt;button class="action-btn" data-action="send"&gt;
+          &lt;strong&gt;Send Money&lt;/strong&gt;
+          &lt;span&gt;UPI / Mobile transfer&lt;/span&gt;
+        &lt;/button&gt;
+        &lt;button class="action-btn" data-action="recharge"&gt;
+          &lt;strong&gt;Mobile Recharge&lt;/strong&gt;
+          &lt;span&gt;Prepaid &amp; postpaid&lt;/span&gt;
+        &lt;/button&gt;
+        &lt;button class="action-btn" data-action="bill"&gt;
+          &lt;strong&gt;Bill Pay&lt;/strong&gt;
+          &lt;span&gt;Electricity, water, gas&lt;/span&gt;
+        &lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/section&gt;
+
+    &lt;section class="card"&gt;
+      &lt;div class="tx-header"&gt;
+        &lt;h2&gt;Wallet History&lt;/h2&gt;
+        &lt;button class="btn btn-secondary" id="clearHistoryBtn"&gt;Clear History&lt;/button&gt;
+      &lt;/div&gt;
+      &lt;div class="tx-list" id="txList"&gt;&lt;/div&gt;
+    &lt;/section&gt;
+  &lt;/div&gt;
+
+  &lt;!-- Modal --&gt;
+  &lt;div class="modal-backdrop" id="modalBackdrop" aria-hidden="true"&gt;
+    &lt;div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"&gt;
+      &lt;h3 id="modalTitle"&gt;Action&lt;/h3&gt;
+      &lt;form id="modalForm" class="field" style="gap: 12px;"&gt;
+        &lt;div id="modalFields" style="display: grid; gap: 12px;"&gt;&lt;/div&gt;
+        &lt;div class="modal-actions"&gt;
+          &lt;button type="button" class="btn btn-secondary" id="modalCancelBtn"&gt;Cancel&lt;/button&gt;
+          &lt;button type="submit" class="btn" id="modalSubmitBtn"&gt;Confirm&lt;/button&gt;
+        &lt;/div&gt;
+      &lt;/form&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;div class="toast" id="toast"&gt;&lt;/div&gt;
+
+  &lt;script&gt;
+    /* ============================================================
+       Module 1: IndiPayStore (State &amp; localStorage Persistence)
+       ============================================================ */
+    const IndiPayStore = (() =&gt; {
+      const STORAGE_KEY = "indipay_wallet_state_v1";
+
+      const defaultState = {
+        balance: 2500.0,
+        transactions: [
+          {
+            id: "TXN-1001",
+            type: "credit",
+            category: "Add Money",
+            title: "Initial Wallet Top-Up",
+            meta: "UPI • demo@indipay",
+            amount: 2500.0,
+            timestamp: new Date().toISOString()
+          }
+        ]
+      };
+
+      function load() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return structuredClone(defaultState);
+          const parsed = JSON.parse(raw);
+          if (typeof parsed.balance !== "number" || !Array.isArray(parsed.transactions)) {
+            return structuredClone(defaultState);
+          }
+          return parsed;
+        } catch {
+          return structuredClone(defaultState);
+        }
+      }
+
+      let state = load();
+
+      function save() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }
+
+      return {
+        getState() {
+          return state;
+        },
+        addTransaction({ type, category, title, meta, amount }) {
+          const numericAmount = Number(amount);
+          if (!Number.isFinite(numericAmount) || numericAmount &lt;= 0) {
+            throw new Error("Please enter a valid positive amount.");
+          }
+          if (type === "debit" &amp;&amp; numericAmount &gt; state.balance) {
+            throw new Error("Insufficient wallet balance.");
+          }
+          state.balance = type === "credit"
+            ? state.balance + numericAmount
+            : state.balance - numericAmount;
+
+          const tx = {
+            id: "TXN-" + Date.now().toString().slice(-6),
+            type,
+            category,
+            title,
+            meta,
+            amount: numericAmount,
+            timestamp: new Date().toISOString()
+          };
+
+          state.transactions.unshift(tx);
+          save();
+          return tx;
+        },
+        clearHistory() {
+          state.transactions = [];
+          save();
+        }
+      };
+    })();
+
+    /* ============================================================
+       Module 2: IndiPayUI (Rendering, Greetings, Modal, Toasts)
+       ============================================================ */
+    const IndiPayUI = (() =&gt; {
+      const balanceEl = document.getElementById("balanceDisplay");
+      const greetingEl = document.getElementById("greetingText");
+      const txListEl = document.getElementById("txList");
+      const toastEl = document.getElementById("toast");
+
+      const modalBackdrop = document.getElementById("modalBackdrop");
+      const modalTitle = document.getElementById("modalTitle");
+      const modalFields = document.getElementById("modalFields");
+      const modalForm = document.getElementById("modalForm");
+      const modalCancelBtn = document.getElementById("modalCancelBtn");
+
+      let toastTimer = null;
+      let onSubmitHandler = null;
+
+      function formatINR(value) {
+        return new Intl.NumberFormat("en-IN", {
+          style: "currency",
+          currency: "INR"
+        }).format(value);
+      }
+
+      function updateGreeting() {
+        const hour = new Date().getHours();
+        const label = hour &lt; 12 ? "Good morning" : hour &lt; 17 ? "Good afternoon" : "Good evening";
+        greetingEl.textContent = label + " • Ready to pay with IndiPay";
+      }
+
+      function render() {
+        const { balance, transactions } = IndiPayStore.getState();
+        balanceEl.textContent = formatINR(balance);
+
+        if (transactions.length === 0) {
+          txListEl.innerHTML = '&lt;div class="empty"&gt;No transactions yet. Try adding money or sending a payment.&lt;/div&gt;';
+          return;
+        }
+
+        txListEl.innerHTML = transactions.map((tx) =&gt; {
+          const sign = tx.type === "credit" ? "+" : "−";
+          const dateStr = new Date(tx.timestamp).toLocaleString("en-IN", {
+            dateStyle: "medium",
+            timeStyle: "short"
+          });
+          return `
+            &lt;div class="tx-item"&gt;
+              &lt;div&gt;
+                &lt;div class="tx-title"&gt;${escapeHtml(tx.title)}&lt;/div&gt;
+                &lt;div class="tx-meta"&gt;${escapeHtml(tx.category)} • ${escapeHtml(tx.meta)} • ${dateStr}&lt;/div&gt;
+              &lt;/div&gt;
+              &lt;div class="tx-amount ${tx.type}"&gt;${sign}${formatINR(tx.amount)}&lt;/div&gt;
+            &lt;/div&gt;
+          `;
+        }).join("");
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&amp;/g, "&amp;")
+          .replace(/&lt;/g, "&lt;")
+          .replace(/&gt;/g, "&gt;")
+          .replace(/"/g, """);
+      }
+
+      function showToast(message, kind = "success") {
+        toastEl.textContent = message;
+        toastEl.className = "toast show " + kind;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() =&gt; {
+          toastEl.classList.remove("show");
+        }, 3000);
+      }
+
+      function openModal({ title, fieldsHtml, onSubmit }) {
+        modalTitle.textContent = title;
+        modalFields.innerHTML = fieldsHtml;
+        onSubmitHandler = onSubmit;
+        modalBackdrop.classList.add("open");
+        modalBackdrop.setAttribute("aria-hidden", "false");
+      }
+
+      function closeModal() {
+        modalBackdrop.classList.remove("open");
+        modalBackdrop.setAttribute("aria-hidden", "true");
+        modalForm.reset();
+        onSubmitHandler = null;
+      }
+
+      modalCancelBtn.addEventListener("click", closeModal);
+      modalBackdrop.addEventListener("click", (e) =&gt; {
+        if (e.target === modalBackdrop) closeModal();
+      });
+
+      modalForm.addEventListener("submit", (e) =&gt; {
+        e.preventDefault();
+        if (!onSubmitHandler) return;
+        const formData = new FormData(modalForm);
+        try {
+          onSubmitHandler(formData);
+          closeModal();
+          render();
+        } catch (err) {
+          showToast(err.message || "Action failed.", "error");
+        }
+      });
+
+      return { updateGreeting, render, showToast, openModal, closeModal, formatINR };
+    })();
+
+    /* ============================================================
+       Module 3: IndiPayActions (Add, Send, Recharge, Bill Pay)
+       ============================================================ */
+    const IndiPayActions = (() =&gt; {
+      function addMoney() {
+        IndiPayUI.openModal({
+          title: "Add Money to Wallet",
+          fieldsHtml: `
+            &lt;div class="field"&gt;
+              &lt;label for="addSource"&gt;Source&lt;/label&gt;
+              &lt;select id="addSource" name="source" required&gt;
+                &lt;option value="UPI"&gt;UPI&lt;/option&gt;
+                &lt;option value="Debit Card"&gt;Debit Card&lt;/option&gt;
+                &lt;option value="Net Banking"&gt;Net Banking&lt;/option&gt;
+              &lt;/select&gt;
+            &lt;/div&gt;
+            &lt;div class="field"&gt;
+              &lt;label for="addAmount"&gt;Amount (₹)&lt;/label&gt;
+              &lt;input id="addAmount" name="amount" type="number" min="1" step="0.01" placeholder="500" required /&gt;
+            &lt;/div&gt;
+          `,
+          onSubmit(data) {
+            const amount = data.get("amount");
+            const source = data.get("source");
+            IndiPayStore.addTransaction({
+              type: "credit",
+              category: "Add Money",
+              title: "Wallet Top-Up",
+              meta: source,
+              amount
+            });
+            IndiPayUI.showToast(`Added ${IndiPayUI.formatINR(Number(amount))} to your wallet.`, "success");
+          }
+        });
+      }
+
+      function sendMoney() {
+        IndiPayUI.openModal({
+          title: "Send Money",
+          fieldsHtml: `
+            &lt;div class="field"&gt;
+              &lt;label for="sendTo"&gt;Recipient Name or UPI ID&lt;/label&gt;
+              &lt;input id="sendTo" name="recipient" type="text" placeholder="name@upi or mobile" required /&gt;
+            &lt;/div&gt;
+            &lt;div class="field"&gt;
+              &lt;label for="sendAmount"&gt;Amount (₹)&lt;/label&gt;
+              &lt;input id="sendAmount" name="amount" type="number" min="1" step="0.01" placeholder="250" required /&gt;
+            &lt;/div&gt;
+          `,
+          onSubmit(data) {
+            const recipient = String(data.get("recipient")).trim();
+            const amount = data.get("amount");
+            IndiPayStore.addTransaction({
+              type: "debit",
+              category: "Send Money",
+              title: `Paid to ${recipient}`,
+              meta: "UPI Transfer",
+              amount
+            });
+            IndiPayUI.showToast(`Sent ${IndiPayUI.formatINR(Number(amount))} to ${recipient}.`, "success");
+          }
+        });
+      }
+
+      function mobileRecharge() {
+        IndiPayUI.openModal({
+          title: "Mobile Recharge",
+          fieldsHtml: `
+            &lt;div class="field"&gt;
+              &lt;label for="mobNumber"&gt;Mobile Number&lt;/label&gt;
+              &lt;input id="mobNumber" name="mobile" type="tel" pattern="[0-9]{10}" placeholder="10-digit number" required /&gt;
+            &lt;/div&gt;
+            &lt;div class="field"&gt;
+              &lt;label for="mobOperator"&gt;Operator&lt;/label&gt;
+              &lt;select id="mobOperator" name="operator" required&gt;
+                &lt;option value="Jio"&gt;Jio&lt;/option&gt;
+                &lt;option value="Airtel"&gt;Airtel&lt;/option&gt;
+                &lt;option value="Vi"&gt;Vi&lt;/option&gt;
+                &lt;option value="BSNL"&gt;BSNL&lt;/option&gt;
+              &lt;/select&gt;
+            &lt;/div&gt;
+            &lt;div class="field"&gt;
+              &lt;label for="mobAmount"&gt;Plan Amount (₹)&lt;/label&gt;
+              &lt;input id="mobAmount" name="amount" type="number" min="10" step="1" placeholder="299" required /&gt;
+            &lt;/div&gt;
+          `,
+          onSubmit(data) {
+            const mobile = String(data.get("mobile")).trim();
+            const operator = data.get("operator");
+            const amount = data.get("amount");
+            IndiPayStore.addTransaction({
+              type: "debit",
+              category: "Mobile Recharge",
+              title: `${operator} Recharge (${mobile})`,
+              meta: "Prepaid",
+              amount
+            });
+            IndiPayUI.showToast(`Recharge of ${IndiPayUI.formatINR(Number(amount))} completed.`, "success");
+          }
+        });
+      }
+
+      function billPay() {
+        IndiPayUI.openModal({
+          title: "Pay Utility Bill",
+          fieldsHtml: `
+            &lt;div class="field"&gt;
+              &lt;label for="billType"&gt;Bill Category&lt;/label&gt;
+              &lt;select id="billType" name="billType" required&gt;
+                &l
+    function showWalletHistory() {
+      const state = IndiPayStore.load();
+      const modal = document.getElementById('walletHistoryModal');
+      const listEl = document.getElementById('fullHistoryList');
+      if (modal &amp;&amp; listEl) {
+        listEl.innerHTML = state.transactions.length
+          ? state.transactions.map(tx =&gt; `
+              &lt;div class="tx-item"&gt;
+                &lt;div&gt;
+                  &lt;div class="tx-title"&gt;${tx.title}&lt;/div&gt;
+                  &lt;div class="tx-date"&gt;${tx.date}&lt;/div&gt;
+                &lt;/div&gt;
+                &lt;div class="tx-amount ${tx.type === 'credit' ? 'tx-credit' : 'tx-debit'}"&gt;
+                  ${tx.type === 'credit' ? '+' : '-'}${IndiPayUI.formatINR(tx.amount)}
+                &lt;/div&gt;
+              &lt;/div&gt;
+            `).join('')
+          : '&lt;p style="font-size:0.88rem;color:#6b7280;"&gt;No transactions yet.&lt;/p&gt;';
+        IndiPayUI.openModal('walletHistoryModal');
+      }
+    }
+
+    // Initialize UI on load
+    document.addEventListener('DOMContentLoaded', () =&gt; {
+      IndiPayUI.setGreeting();
+      IndiPayUI.render(IndiPayStore.load());
+      
+      // Quick add event
+      document.getElementById('quickAddBtn')?.addEventListener('click', () =&gt; {
+        IndiPayUI.openModal('addMoneyModal');
+      });
+
+      // Action buttons
+      document.querySelectorAll('.action-btn').forEach(btn =&gt; {
+        btn.addEventListener('click', () =&gt; {
+          const action = btn.getAttribute('data-action');
+          if (action === 'add') IndiPayUI.openModal('addMoneyModal');
+          if (action === 'send') IndiPayUI.openModal('sendMoneyModal');
+          if (action === 'recharge') IndiPayUI.openModal('mobileRechargeModal');
+          if (action === 'bill') IndiPayUI.openModal('billPayModal');
+        });
+      });
+
+      document.getElementById('clearHistoryBtn')?.addEventListener('click', () =&gt; {
+        if (confirm('Are you sure you want to clear wallet history?')) {
+          IndiPayStore.clearHistory();
+          IndiPayUI.render(IndiPayStore.load());
+          IndiPayUI.toast('Wallet history cleared');
+document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+  if (confirm('Are you sure you want to clear wallet history?')) {
+    IndiPayStore.clearHistory();
+    IndiPayUI.render(IndiPayStore.load());
+    IndiPayUI.toast('Wallet history cleared');
+  }
+});
+
+IndiPayUI.updateGreeting();
+IndiPayUI.render(IndiPayStore.load());
+
+</script>
+</body></html>
