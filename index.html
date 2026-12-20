@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Gaming Zone</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+    body { background: #0f172a; color: #fff; text-align: center; padding: 16px; }
+    header { padding: 16px; background: #1e293b; border-radius: 12px; margin-bottom: 20px; }
+    header h1 { color: #38bdf8; font-size: 24px; }
+    .grid { display: grid; gap: 16px; max-width: 600px; margin: auto; }
+    .card { background: #1e293b; padding: 18px; border-radius: 14px; border: 1px solid #334155; }
+    .card h2 { margin-bottom: 8px; font-size: 20px; color: #f8fafc; }
+    .card p { color: #94a3b8; font-size: 14px; margin-bottom: 12px; }
+    button { background: #38bdf8; color: #0f172a; border: none; padding: 10px 20px; font-size: 16px; font-weight: bold; border-radius: 8px; cursor: pointer; }
+    #arena { position: relative; width: 100%; height: 220px; background: #020617; border-radius: 10px; margin-top: 12px; overflow: hidden; border: 2px solid #38bdf8; }
+    #target { position: absolute; width: 48px; height: 48px; border-radius: 50%; background: #f43f5e; display: none; cursor: pointer; touch-action: manipulation; box-shadow: 0 0 12px #f43f5e; }
+    .stats { display: flex; justify-content: space-around; margin-top: 10px; font-weight: bold; color: #fbbf24; }
+    iframe { width: 100%; height: 420px; border: none; border-radius: 10px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>My Gaming Zone</h1>
+    <p>Free Online Games - Play on Mobile</p>
+  </header>
+
+  <div class="grid">
+    <!-- GAME 1: Built-in Playable Game -->
+    <div class="card">
+      <h2>Speed Tap Arena</h2>
+      <p>15 second mein jitni baar red circle par tap kar sakein, karein!</p>
+      <button onclick="startGame()">Play Now</button>
+      <div class="stats">
+        <span>Score: <b id="score">0</b></span>
+        <span>Time: <b id="time">15</b>s</span>
+      </div>
+      <div id="arena">
+        <div id="target" onclick="hitTarget()"></div>
+      </div>
+    </div>
+
+    <!-- NAYA GAME YAHAN PASTE KAREIN -->
+    <div class="card">
+      <h2>Game 2 (Embed Slot)</h2>
+      <p>Is line ko hatakar yahan kisi bhi online HTML5 game ka iframe code paste karein.</p>
+    </div>
+  </div>
+
+  <script>
+    let score = 0, timeLeft = 15, timer;
+    const target = document.getElementById("target");
+    const arena = document.getElementById("arena");
+
+    function moveTarget() {
+      const maxX = arena.clientWidth - 52;
+      const maxY = arena.clientHeight - 52;
+      target.style.left = Math.floor(Math.random() * maxX) + "px";
+      target.style.top = Math.floor(Math.random() * maxY) + "px";
+    }
+
+    function startGame() {
+      clearInterval(timer);
+      score = 0; timeLeft = 15;
+      document.getElementById("score").innerText = score;
+      document.getElementById("time").innerText = timeLeft;
+      target.style.display = "block";
+      moveTarget();
+      timer = setInterval(() => {
+        timeLeft--;
+        document.getElementById("time").innerText = timeLeft;
+        if (timeLeft <= 0) {
+          clearInterval(timer);
+          target.style.display = "none";
+          alert("Game Over! Aapka Score: " + score);
+        }
+      }, 1000);
+    }
+
+    function hitTarget() {
+      score++;
+      document.getElementById("score").innerText = score;
+      moveTarget();
+    }
+  </script>
+</body>
+</html>
