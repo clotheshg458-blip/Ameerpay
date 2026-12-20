@@ -1,66 +1,609 @@
-<!DOCTYPE html>
-<html lang="hi">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Deposit Only Platform</title>
-  <style>
-    body { font-family: sans-serif; background: #0f172a; color: #fff; padding: 20px; text-align: center; }
-    .card { background: #1e293b; max-width: 400px; margin: auto; padding: 20px; border-radius: 12px; }
-    input, select, button { width: 100%; padding: 12px; margin: 10px 0; border-radius: 6px; border: 1px solid #334155; box-sizing: border-box; }
-    button { background: #059669; color: white; font-weight: bold; border: none; cursor: pointer; }
-    .balance { font-size: 24px; color: #38bdf8; margin: 20px 0; }
-    .history { margin-top: 20px; text-align: left; }
-    .history-item { padding: 8px; border-bottom: 1px solid #334155; font-size: 14px; }
-  </style>
-</head>
-<body>
-
-  <div class="card">
-    <h2>Wallet (Deposit Only)</h2>
-    <div class="balance">Balance: ₹<span id="balance">0</span></div>
-
-    <input type="number" id="amount" placeholder="Amount (₹)" required>
-    <select id="method">
-      <option value="UPI">UPI</option>
-      <option value="Bank Transfer">Bank Transfer</option>
-    </select>
-    <button onclick="addDeposit()">Deposit Money</button>
-
-    <div class="history">
-      <h3>Deposit History</h3>
-      <div id="historyList">No deposits yet.</div>
-    </div>
-  </div>
-
-  <script>
-    let balance = 0;
-
-    function addDeposit() {
-      const amountInput = document.getElementById("amount");
-      const method = document.getElementById("method").value;
-      const amount = parseInt(amountInput.value);
-
-      if (isNaN(amount) || amount <= 0) {
-        alert("Please enter a valid amount");
-        return;
-      }
-
-      balance += amount;
-      document.getElementById("balance").innerText = balance;
-
-      const historyList = document.getElementById("historyList");
-      if (historyList.innerHTML === "No deposits yet.") {
-        historyList.innerHTML = "";
-      }
-
-      const item = document.createElement("div");
-      item.className = "history-item";
-      item.innerText = `+${amount} via ${method} (Success)`;
-      historyList.prepend(item);
-
-      amountInput.value = "";
+&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8" /&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" /&gt;
+  &lt;title&gt;IndiPay - Complete Wallet &amp; UPI App&lt;/title&gt;
+  &lt;style&gt;
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --primary: #1a56db;
+      --primary-dark: #1e3a8a;
+      --primary-light: #eff6ff;
+      --success: #0e9f6e;
+      --success-bg: #def7ec;
+      --warning: #c27803;
+      --warning-bg: #fef3c7;
+      --danger: #e02424;
+      --danger-bg: #fde8e8;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --radius: 14px;
+      --shadow: 0 2px 8px rgba(17, 24, 39, 0.06);
     }
-  </script>
-</body>
-</html>
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: #e5e7eb;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background: var(--bg);
+      position: relative;
+      padding-bottom: 84px;
+      box-shadow: 0 0 24px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-logo {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+    }
+    .brand h1 {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .toggle-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background: #cbd5e1;
+      border-radius: 24px;
+      transition: 0.2s;
+    }
+    .slider:before {
+      content: "";
+      position: absolute;
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+    input:checked + .slider { background: var(--primary); }
+    input:checked + .slider:before { transform: translateX(20px); }
+
+    /* Views */
+    .content { padding: 14px 16px; }
+    .tab-view { display: none; }
+    .tab-view.active { display: block; }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .card h3 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .section-note {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    /* Wallet Hero */
+    .wallet-hero {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 20px rgba(26, 86, 219, 0.25);
+    }
+    .wallet-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    .wallet-label {
+      font-size: 12px;
+      opacity: 0.85;
+    }
+    .wallet-amount {
+      font-size: 30px;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+    .role-pill {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.4px;
+    }
+    .wallet-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .wallet-stat small {
+      display: block;
+      font-size: 11px;
+      opacity: 0.8;
+    }
+    .wallet-stat strong {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    /* Grid Actions */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .action-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+    }
+    .action-icon {
+      width: 40px;
+      height: 40px;
+      margin: 0 auto 8px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      font-weight: 800;
+    }
+    .action-card.deposit .action-icon { background: var(--success-bg); color: var(--success); }
+    .action-card.withdraw .action-icon { background: var(--danger-bg); color: var(--danger); }
+    .action-card strong { display: block; font-size: 14px; }
+    .action-card small { color: var(--muted); font-size: 11px; }
+
+    /* Commission Banner */
+    .commission-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .comm-box {
+      background: var(--primary-light);
+      border: 1px solid #dbeafe;
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+    .comm-box strong {
+      display: block;
+      color: var(--primary);
+      font-size: 16px;
+      font-weight: 800;
+    }
+    .comm-box span {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* Forms &amp; Buttons */
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin: 8px 0 4px;
+    }
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      outline: none;
+      background: #fff;
+    }
+    input:focus { border-color: var(--primary); }
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #fff; flex: 1; }
+    .btn-success { background: var(--success); color: #fff; flex: 1; }
+    .btn-danger { background: var(--danger); color: #fff; flex: 1; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+
+    /* Server UPI Box */
+    .server-upi-box {
+      background: var(--primary-light);
+      border: 1px dashed var(--primary);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .server-upi-box small { display: block; color: var(--muted); font-size: 11px; }
+    .server-upi-box strong { color: var(--primary); font-size: 14px; word-break: break-all; }
+
+    /* Filter Chips &amp; Transactions */
+    .filters {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .chip {
+      background: #e5e7eb;
+      color: #374151;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--primary); color: #fff; }
+    .tx-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      background: #fff;
+    }
+    .tx-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .tx-meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+      line-height: 1.45;
+    }
+    .badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .badge.pending { background: var(--warning-bg); color: var(--warning); }
+    .badge.completed { background: var(--success-bg); color: var(--success); }
+    .badge.rejected { background: var(--danger-bg); color: var(--danger); }
+
+    /* Packages / Tasks / Team */
+    .pkg-item, .task-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .pkg-item strong, .task-item strong { display: block; font-size: 14px; }
+    .pkg-item small, .task-item small { color: var(--muted); font-size: 12px; }
+    .ref-box {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .ref-box code {
+      font-size: 12px;
+      color: var(--primary-dark);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Profile List */
+    .menu-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+    }
+    .menu-row:last-child { border-bottom: none; }
+    .menu-row span { color: var(--muted); font-size: 12px; }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      height: 66px;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      z-index: 30;
+    }
+    .nav-btn {
+      background: transparent;
+      border-radius: 0;
+      padding: 6px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .nav-btn .ico { font-size: 18px; line-height: 1; }
+    .nav-btn.active { color: var(--primary); }
+
+    .msg { font-size: 12px; margin-top: 6px; min-height: 16px; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;div class="app-shell"&gt;
+    &lt;!-- Sticky Header --&gt;
+    &lt;header class="topbar"&gt;
+      &lt;div class="brand"&gt;
+        &lt;div class="brand-logo"&gt;₹&lt;/div&gt;
+        &lt;h1&gt;IndiPay&lt;/h1&gt;
+      &lt;/div&gt;
+      &lt;div class="toggle-wrap"&gt;
+        &lt;span id="modeLabel"&gt;User Mode&lt;/span&gt;
+        &lt;label class="switch" title="Toggle Admin/User Mode"&gt;
+          &lt;input type="checkbox" id="roleToggle" /&gt;
+          &lt;span class="slider"&gt;&lt;/span&gt;
+        &lt;/label&gt;
+      &lt;/div&gt;
+    &lt;/header&gt;
+
+    &lt;main class="content"&gt;
+      &lt;!-- HOME TAB --&gt;
+      &lt;section id="tab-home" class="tab-view active"&gt;
+        &lt;div class="wallet-hero"&gt;
+          &lt;div class="wallet-top"&gt;
+            &lt;div&gt;
+              &lt;div class="wallet-label"&gt;Total Wallet Balance&lt;/div&gt;
+              &lt;div class="wallet-amount" id="walletBalance"&gt;₹0.00&lt;/div&gt;
+            &lt;/div&gt;
+            &lt;span class="role-pill" id="roleBadge"&gt;USER&lt;/span&gt;
+          &lt;/div&gt;
+          &lt;div class="wallet-stats"&gt;
+            &lt;div class="wallet-stat"&gt;
+              &lt;small&gt;Completed Deposits&lt;/small&gt;
+              &lt;strong id="statDeposits"&gt;₹0.00&lt;/strong&gt;
+            &lt;/div&gt;
+            &lt;div class="wallet-stat"&gt;
+              &lt;small&gt;Completed Withdraws&lt;/small&gt;
+              &lt;strong id="statWithdraws"&gt;₹0.00&lt;/strong&gt;
+            &lt;/div&gt;
+            &lt;div class="wallet-stat"&gt;
+              &lt;small&gt;Commission&lt;/small&gt;
+              &lt;strong id="statCommission"&gt;₹0.00&lt;/strong&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;div class="two-col"&gt;
+          &lt;div class="action-card deposit" onclick="goToTab('purchase')"&gt;
+            &lt;div class="action-icon"&gt;↓&lt;/div&gt;
+            &lt;strong&gt;Deposit&lt;/strong&gt;
+            &lt;small&gt;Add funds via UPI&lt;/small&gt;
+          &lt;/div&gt;
+          &lt;div class="action-card withdraw" onclick="goToTab('purchase')"&gt;
+            &lt;div class="action-icon"&gt;↑&lt;/div&gt;
+            &lt;strong&gt;Withdraw&lt;/strong&gt;
+            &lt;small&gt;Payout to your UPI&lt;/small&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;div class="card"&gt;
+          &lt;h3&gt;Commission Rates&lt;/h3&gt;
+          &lt;p class="section-note"&gt;Earn automatic commission on completed UPI orders and team referrals.&lt;/p&gt;
+          &lt;div class="commission-grid"&gt;
+            &lt;div class="comm-box"&gt;&lt;strong&gt;3.0%&lt;/strong&gt;&lt;span&gt;Deposit Bonus&lt;/span&gt;&lt;/div&gt;
+            &lt;div class="comm-box"&gt;&lt;strong&gt;1.5%&lt;/strong&gt;&lt;span&gt;Level 1 Team&lt;/span&gt;&lt;/div&gt;
+            &lt;div class="comm-box"&gt;&lt;strong&gt;0.8%&lt;/strong&gt;&lt;span&gt;Level 2 Team&lt;/span&gt;&lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;div class="card"&gt;
+          &lt;h3&gt;Daily Tasks &amp; Rewards&lt;/h3&gt;
+          &lt;div class="task-item"&gt;
+            &lt;div&gt;
+              &lt;strong&gt;Complete 1 Deposit&lt;/strong&gt;
+              &lt;small&gt;Earn ₹25 bonus reward&lt;/small&gt;
+            &lt;/div&gt;
+            &lt;button class="btn-outline btn-sm" onclick="claimTask('deposit_task', 25)"&gt;Claim&lt;/button&gt;
+          &lt;/div&gt;
+          &lt;div class="task-item"&gt;
+            &lt;div&gt;
+              &lt;strong&gt;Save Your UPI ID&lt;/strong&gt;
+              &lt;small&gt;Earn ₹10 verification bonus&lt;/small&gt;
+            &lt;/div&gt;
+            &lt;button class="btn-outline btn-sm" onclick="claimTask('upi_task', 10)"&gt;Claim&lt;/button&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/section&gt;
+
+      &lt;!-- PURCHASE TAB (Deposit / Withdraw + History) --&gt;
+      &lt;section id="tab-purchase" class="tab-view"&gt;
+        &lt;div class="card"&gt;
+          &lt;h3&gt;Deposit / Withdraw Request&lt;/h3&gt;
+          &lt;div class="server-upi-box"&gt;
+            &lt;div&gt;
+              &lt;small&gt;Server Saved UPI&lt;/small&gt;
+              &lt;strong id="purchaseServerUpi"&gt;indipay.server@upi&lt;/strong&gt;
+            &lt;/div&gt;
+            &lt;button class="btn-outline btn-sm" onclick="copyText('purchaseServerUpi', 'Server UPI')"&gt;Copy&lt;/button&gt;
+          &lt;/div&gt;
+          &lt;label for="txAmount"&gt;Amount (₹)&lt;/label&gt;
+          &lt;input type="number" id="txAmount" min="1" placeholder="Enter amount (e.g. 500)" /&gt;
+          &lt;div class="btn-row"&gt;
+            &lt;button class="btn-success" id="depositBtn"&gt;+ Request Deposit&lt;/button&gt;
+            &lt;button class="btn-danger" id="withdrawBtn"&gt;- Request Withdraw&lt;/button&gt;
+          &lt;/div&gt;
+          &lt;div id="txMsg" class="msg"&gt;&lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;div class="card"&gt;
+          &lt;h3&gt;Quick Deposit Packages&lt;/h3&gt;
+          &lt;div class="pkg-item"&gt;
+            &lt;div&gt;&lt;strong&gt;Starter Pack&lt;/strong&gt;&lt;small&gt;₹500 + 3% Commission&lt;/small&gt;&lt;/div&gt;
+            &lt;button class="btn-primary btn-sm" onclick="quickDeposit(500)"&gt;Select&lt;/button&gt;
+          &lt;/div&gt;
+          &lt;div class="pkg-item"&gt;
+            &lt;div&gt;&lt;strong&gt;Standard Pack&lt;/strong&gt;&lt;small&gt;₹1,000 + 3% Commission&lt;/small&gt;&lt;/div&gt;
+            &lt;button class="btn-primary btn-sm" onclick="quickDeposit(1000)"&gt;Select&lt;/button&gt;
+          &lt;/div&gt;
+          &lt;div class="pkg-item"&gt;
+            &lt;div&gt;&lt;strong&gt;Pro Pack&lt;/strong&gt;&lt;small&gt;₹5,000 + 3% Commission&lt;/small&gt;&lt;/div&gt;
+            &lt;button class="btn-primary btn-sm" onclick="quickDeposit(5000)"&gt;Select&lt;/button&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;div class="card"&gt;
+          &lt;h3&gt;Deposit &amp; Withdrawal History&lt;/h3&gt;
+          &lt;p class="section-note" id="adminHint"&gt;Switch to Admin Mode in the header to approve or reject pending requests.&lt;/p&gt;
+          &lt;div class="filters" id="filterChips"&gt;
+            &lt;span class="chip active" data-filter="all"&gt;All&lt;/span&gt;
+            &lt;span class="chip" data-filter="deposit"&gt;Deposit&lt;/span&gt;
+            &lt;span class="chip" data-filter="withdrawal"&gt;Withdrawal&lt;/span&gt;
+            &lt;span class="chip" data-filter="pending"&gt;Pending&lt;/span&gt;
+            &lt;span class="chip" data-filter="completed"&gt;Completed&lt;/span&gt;
+          &lt;/div&gt;
+          &lt;div id="historyList"&gt;&lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/section&gt;
+
+      &lt;!-- TOOL TAB (Manage UPI) --&gt;
+      &lt;section id="tab-tool" class="tab-view"&gt;
+        &lt;div class="card"&gt;
+          &lt;h3&gt;Manage UPI&lt;/h3&gt;
+          &lt;div class="server-upi-box"&gt;
+            &lt;div&gt;
+              &lt;small&gt;Server Saved UPI&lt;/small&gt;
+              &lt;strong id="serverUpiText"&gt;indipay.server@upi&lt;/strong&gt;
+            &lt;/div&gt;
+            &lt;button class="btn-outline btn-sm" id="copyServerUpiBtn"&gt;Copy&lt;/button&gt;
+          &lt;/div&gt;
+
+          &lt;div id="adminServerUpiWrap" style="display:none; margin-bottom:10px;"&gt;
+            &lt;label for="serverUpiInput"&gt;Update Server Saved UPI (Admin Only)&lt;/label&gt;
+            &lt;div style="display:flex; gap:6px;"&gt;
+              &lt;input type="text" id="serverUpiInput" placeholder="merchant@upi" /&gt;
+              &lt;button class="btn-primary btn-sm" id="saveServerUpiBtn"&gt;Save&lt;/button&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+
+          &lt;label for="userNameInput"&gt;User Name&lt;/label&gt;
+          &lt;input type="text" id="userNameInput" placeholder="Enter your full name" /&gt;
+
+          &lt;label for="userUpiInput"&gt;Your UPI ID&lt;/label&gt;
+          &lt;input type="text" id="userUpiInput" placeholder="yourname@okaxis" /&gt;
+
+          &lt;div class="btn-row"&gt;
+            &lt;button class="btn-primary" id="saveProfileBtn"&gt;Save UPI Profile&lt;/button&gt;
+          &lt;/div&gt;
+          &lt;div id="profileMsg" class="msg"&gt;&lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;div class="card"&gt;
+          &lt;h3&gt;Commission Calculator&lt;/h3&gt;
+          &lt;label for="calcAmount"&gt;Order Amount (₹)&lt;/label&gt;
+          &lt;input type="number" id="calcAmount" value="1000" min="1" oninput="updateCalc()" /&gt;
+          &lt;div class="commission-grid" style="margin-top:12px;"&gt;
+            &lt;div class="comm-box"&gt;&lt;strong id="calcBonus"&gt;₹30.00&lt;/strong&gt;&lt;span&gt;3% Bonus&lt;/span&gt;&lt;/div&gt;
+            &lt;div class="comm-box"&gt;&lt;strong id="calcL1"&gt;₹15.00&lt;/strong&gt;&lt;span&gt;L1 Referral&lt;/span&gt;&lt;/div&gt;
+            &lt;div class="comm-box"&gt;&lt;strong id="calcTotal"&g
